@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
 import type { Product, ProductCategory, ProductTag, ProductStatus, ProductSpecification, ProductVariant, ProductImage } from "@/lib/types";
 import { VAPE_CATALOG } from "@/lib/vape-catalog";
 
@@ -46,7 +47,7 @@ function fallbackToSeed(query: ProductQuery): Product[] {
 // Supabase isn't configured/reachable yet in this environment (e.g. before
 // .env.local has real credentials) — fall back to the local seed catalog so
 // the storefront still renders during development instead of erroring.
-export async function getProducts(query: ProductQuery = {}): Promise<Product[]> {
+export const getProducts = cache(async (query: ProductQuery = {}): Promise<Product[]> => {
   try {
     const supabase = await createClient();
     let q = supabase.from("products").select(PRODUCT_SELECT).order("created_at", { ascending: false });
@@ -60,9 +61,9 @@ export async function getProducts(query: ProductQuery = {}): Promise<Product[]> 
   } catch {
     return fallbackToSeed(query);
   }
-}
+});
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+export const getProductBySlug = cache(async (slug: string): Promise<Product | null> => {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("slug", slug).maybeSingle();
@@ -71,9 +72,9 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   } catch {
     return VAPE_CATALOG.find((p) => p.slug === slug) ?? null;
   }
-}
+});
 
-export async function getProductById(id: string): Promise<Product | null> {
+export const getProductById = cache(async (id: string): Promise<Product | null> => {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("id", id).maybeSingle();
@@ -82,7 +83,7 @@ export async function getProductById(id: string): Promise<Product | null> {
   } catch {
     return VAPE_CATALOG.find((p) => p.id === id) ?? null;
   }
-}
+});
 
 export interface VariantInput {
   name: string;
