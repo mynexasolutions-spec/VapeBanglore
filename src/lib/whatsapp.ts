@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 interface WhatsAppOrderParams {
   productName: string;
@@ -26,5 +26,5 @@ export function buildWhatsAppOrderLink({
 }
 
 export function buildWhatsAppGenericLink(message: string): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
